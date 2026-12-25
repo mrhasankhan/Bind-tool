@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ERRO 1 LVL BIND TOOL</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --panel: #111827;
+    --panel-2: #0f172a;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --cyan: #22d3ee;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --magenta: #d946ef;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #1e1b4b55, transparent),
+                radial-gradient(1000px 500px at 100% 0%, #0e749055, transparent),
+                var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px #22d3ee33;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+    letter-spacing: 2px;
+  }
+  .badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #22c55e22;
+    color: var(--green);
+    border: 1px solid #22c55e44;
+  }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Sidebar menu */
+  .menu {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+  }
+  .menu-title {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    padding-left: 6px;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    transition: all .2s;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+  }
+  .menu-item:hover { background: #1f2937; border-color: #374151; }
+  .menu-item.active {
+    background: linear-gradient(90deg, #0ea5e922, #a855f722);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .menu-item .num {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: #1f2937;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--cyan);
+  }
+  .menu-item.danger { color: var(--red); }
+  .menu-item.danger .num { color: var(--red); }
+
+  /* Panel */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    min-height: 500px;
+  }
+  .panel h2 {
+    font-size: 16px;
+    color: var(--cyan);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .panel .desc {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+
+  /* Forms */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--cyan); }
+
+  .btn {
+    padding: 11px 20px;
+    background: linear-gradient(90deg, #0ea5e9, #a855f7);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: transform .1s, opacity .2s;
+  }
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.secondary {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn.danger { background: linear-gradient(90deg, #dc2626, #b91c1c); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* Result box */
+  .result {
+    margin-top: 20px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 450px;
+    overflow: auto;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result.ok { border-color: #22c55e55; }
+  .result.err { border-color: #ef444455; }
+  .result .k { color: var(--cyan); }
+  .result .v { color: var(--green); }
+  .result .e { color: var(--red); }
+  .result .w { color: var(--yellow); }
+
+  /* Step indicator */
+  .steps { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .step {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .step.active { background: #0ea5e922; border-color: var(--cyan); color: var(--cyan); }
+  .step.done { background: #22c55e22; border-color: var(--green); color: var(--green); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all .3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.ok { border-color: var(--green); color: var(--green); }
+  .toast.err { border-color: var(--red); color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--panel-2); }
+  ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">ERRO 1 LVL BIND TOOL</div>
+    <div class="subtitle">GARENA BIND ACCOUNT MANAGER · WEB EDITION</div>
+    <div class="badge">● SAFE & SECURE · v3.0</div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <div class="menu">
+      <div class="menu-title">⚡ MENU OPTIONS</div>
+      <div class="menu-item active" data-panel="bind-info"><span class="num">1</span> CHECK BIND INFO</div>
+      <div class="menu-item" data-panel="bind-email"><span class="num">2</span> BIND EMAIL</div>
+      <div class="menu-item" data-panel="unbind"><span class="num">3</span> UNBIND EMAIL</div>
+      <div class="menu-item" data-panel="change-bind"><span class="num">4</span> CHANGE BIND EMAIL</div>
+      <div class="menu-item" data-panel="cancel-bind"><span class="num">5</span> CANCEL BIND REQUEST</div>
+      <div class="menu-item" data-panel="eat-token"><span class="num">6</span> EAT TO ACCESS TOKEN</div>
+      <div class="menu-item" data-panel="revoke"><span class="num">7</span> REVOKE ACCESS TOKEN</div>
+      <div class="menu-item" data-panel="login-history"><span class="num">8</span> GET LOGIN HISTORY</div>
+      <div class="menu-item" data-panel="platform-binds"><span class="num">9</span> CHECK BOUND ACCOUNTS</div>
+      <div class="menu-item" data-panel="access-jwt"><span class="num">10</span> ACCESS TOKEN TO JWT</div>
+      <div class="menu-item" data-panel="owner"><span class="num">11</span> OWNER DETAILS</div>
+      <div class="menu-item danger" data-panel="ban"><span class="num">12</span> BAN ACCOUNT</div>
+    </div>
+
+    <!-- Main panel -->
+    <div class="panel" id="panel">
+      <!-- Panels injected by JS -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ UTIL ============
+const $ = (s) => document.querySelector(s);
+const toast = (msg, type = "") => {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast show " + type;
+  setTimeout(() => t.className = "toast " + type, 2500);
+};
+
+async function api(path, body = {}) {
+  const r = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return await r.json();
+}
+
+function showResult(html, ok = true) {
+  const box = $("#result");
+  if (!box) return;
+  box.className = "result show " + (ok ? "ok" : "err");
+  box.innerHTML = html;
+}
+
+// ============ PANELS ============
+const panels = {
+  "bind-info": {
+    title: "CHECK BIND INFO",
+    desc: "Fetch player + bind info for an access token.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="bi-token" placeholder="Enter access token" /></div>
+      <button class="btn" onclick="doBindInfo()">CHECK INFO</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "bind-email": {
+    title: "BIND EMAIL",
+    desc: "Bind a new email to the account via OTP flow.",
+    html: `
+      <div class="steps">
+        <div class="step active" id="be-s1">1. Send OTP</div>
+        <div class="step" id="be-s2">2. Verify OTP</div>
+        <div class="step" id="be-s3">3. Create Bind</div>
+      </div>
+      <div class="field"><label>Access Token</label><input id="be-token" /></div>
+      <div class="field"><label>Email to Bind</label><input id="be-email" type="email" /></div>
+      <div class="field"><label>OTP (received in email)</label><input id="be-otp" /></div>
+      <div class="field"><label>6-digit Security Code</label><input id="be-sec" maxlength="6" /></div>
+      <div class="btn-row">
+        <button class="btn" onclick="beSend()">1. SEND OTP</button>
+        <button class="btn" onclick="beVerify()">2. VERIFY OTP</button>
+        <button class="btn" onclick="beCreate()">3. CREATE BIND</button>
+      </div>
+      <div class="result" id="result"></div>
+    `
+  },
+  "unbind": {
+    title: "UNBIND EMAIL",
+    desc: "Remove currently bound email from account.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="ub-token" /></div>
+      <div class="field"><label>Method</label>
+        <select id="ub-method">
+          <option value="1">OTP</option>
+          <option value="2">Security Code</option>
+        </select>
+      </div>
+      <div class="field"><label>Current Email</label><input id="ub-email" type="email" /></div>
+      <div class="field"><label>OTP (if method = OTP)</label><input id="ub-otp" /></div>
+      <div class="field"><label>Security Code (if method = code)</label><input id="ub-sec" maxlength="6" /></div>
+      <div class="btn-row">
+        <button class="btn" onclick="ubSend()">SEND OTP</button>
+        <button class="btn" onclick="ubVerify()">VERIFY IDENTITY</button>
+        <button class="btn danger" onclick="ubUnbind()">CONFIRM UNBIND</button>
+      </div>
+      <div class="result" id="result"></div>
+    `
+  },
+  "change-bind": {
+    title: "CHANGE BIND EMAIL",
+    desc: "Change existing email to a new one.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="cb-token" /></div>
+      <div class="field"><label>Method</label>
+        <select id="cb-method">
+          <option value="1">OTP</option>
+          <option value="2">Security Code</option>
+        </select>
+      </div>
+      <div class="field"><label>Old Email</label><input id="cb-old" type="email" /></div>
+      <div class="field"><label>OTP / Security Code</label><input id="cb-cred" /></div>
+      <div class="field"><label>New Email</label><input id="cb-new" type="email" /></div>
+      <div class="field"><label>New OTP</label><input id="cb-newotp" /></div>
+      <div class="btn-row">
+        <button class="btn" onclick="cbSendOld()">SEND OLD OTP</button>
+        <button class="btn" onclick="cbVerifyIdentity()">VERIFY IDENTITY</button>
+        <button class="btn" onclick="cbSendNew()">SEND NEW OTP</button>
+        <button class="btn" onclick="cbVerifyNew()">VERIFY NEW OTP</button>
+        <button class="btn danger" onclick="cbRebind()">CREATE REBIND</button>
+      </div>
+      <div class="result" id="result"></div>
+    `
+  },
+  "cancel-bind": {
+    title: "CANCEL BIND REQUEST",
+    desc: "Cancel any pending bind request on account.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="cn-token" /></div>
+      <button class="btn danger" onclick="doCancelBind()">CANCEL BIND</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "eat-token": {
+    title: "EAT TO ACCESS TOKEN",
+    desc: "Convert EAT token (or full EAT URL) to access token.",
+    html: `
+      <div class="field"><label>EAT Token OR Full EAT URL</label><input id="eat-input" /></div>
+      <button class="btn" onclick="doEat()">CONVERT</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "revoke": {
+    title: "REVOKE ACCESS TOKEN",
+    desc: "Logout / revoke an access token from Garena servers.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="rv-token" /></div>
+      <button class="btn danger" onclick="doRevoke()">REVOKE TOKEN</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "login-history": {
+    title: "GET LOGIN HISTORY",
+    desc: "Fetch recent login history records (requires access token or JWT).",
+    html: `
+      <div class="field"><label>Access Token OR Game JWT</label><input id="lh-token" /></div>
+      <button class="btn" onclick="doLoginHistory()">FETCH HISTORY</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "platform-binds": {
+    title: "CHECK BOUND ACCOUNTS",
+    desc: "List third-party platforms bound to this account.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="pb-token" /></div>
+      <button class="btn" onclick="doPlatformBinds()">CHECK PLATFORMS</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "access-jwt": {
+    title: "ACCESS TOKEN TO JWT",
+    desc: "Generate game JWT (OB56) from access token.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="aj-token" /></div>
+      <button class="btn" onclick="doAccessToJwt()">GENERATE JWT</button>
+      <div class="result" id="result"></div>
+    `
+  },
+  "owner": {
+    title: "OWNER DETAILS",
+    desc: "Developer information and tool metadata.",
+    html: `
+      <div class="result show ok" id="result">
+        <div><span class="k">⊛ Tool        :</span> <span class="v">ERRO 1 LVL BIND TOOL</span></div>
+        <div><span class="k">⊛ Developer   :</span> <span class="v">@ERRO</span></div>
+        <div><span class="k">⊛ Telegram    :</span> <span class="v">@ERRO</span></div>
+        <div><span class="k">⊛ Channel     :</span> <span class="v">https://t.me/ERRO</span></div>
+        <div><span class="k">⊛ Version     :</span> <span class="v">V3.0 (Premium / Secure)</span></div>
+        <div style="margin-top:14px;color:#eab308">
+          ⚠ Special Note: This tool is provided for educational / account management purposes only.
+          Please report any bugs directly on Telegram.
+        </div>
+      </div>
+    `
+  },
+  "ban": {
+    title: "BAN ACCOUNT (UNDER MAINTENANCE)",
+    desc: "Send a ban request for the account associated with the token.",
+    html: `
+      <div class="field"><label>Access Token</label><input id="bn-token" /></div>
+      <button class="btn danger" onclick="doBan()">BAN ACCOUNT</button>
+      <div class="result" id="result"></div>
+    `
+  }
+};
+
+// ============ NAVIGATION ============
+function loadPanel(name) {
+  const p = panels[name];
+  if (!p) return;
+  $("#panel").innerHTML = `
+    <h2>${p.title}</h2>
+    <div class="desc">${p.desc}</div>
+    ${p.html}
+  `;
+  document.querySelectorAll(".menu-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.panel === name);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".menu-item").forEach(el => {
+  el.addEventListener("click", () => loadPanel(el.dataset.panel));
+});
+
+// ============ HANDLERS ============
+async function doBindInfo() {
+  const token = $("#bi-token").value.trim();
+  if (!token) return toast("Access token required", "err");
+  showResult("Fetching...", true);
+  const r = await api("/api/bind-info", { access_token: token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  const p = r.player || {};
+  const b = r.bind || {};
+  let html = `<div><span class="k">≡ Player Information</span></div>
+    <div><span class="k">● UID      :</span> <span class="v">${p.uid || "Unknown"}</span></div>
+    <div><span class="k">● Nickname :</span> <span class="v">${p.nickname || "Unknown"}</span></div>
+    <div><span class="k">● Region   :</span> <span class="v">${p.region || "Unknown"}</span></div>
+    <div style="margin-top:12px"><span class="k">≡ Bind Information</span></div>
+    <div><span class="k">● Current Email :</span> <span class="v">${b.email || "None"}</span></div>
+    <div><span class="k">● Pending Email :</span> <span class="v">${b.email_to_be || "None"}</span></div>
+    <div><span class="k">● Countdown     :</span> <span class="v">${b.countdown || "-"}</span></div>
+    <div><span class="k">● Result        :</span> <span class="v">${b.result === 0 ? "✓ SUCCESS" : "✗ Code " + b.result}</span></div>`;
+  showResult(html, b.result === 0);
+}
+
+// --- Bind Email ---
+async function beSend() {
+  const r = await api("/api/bind-email", {
+    stage: "send",
+    access_token: $("#be-token").value.trim(),
+    email: $("#be-email").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ OTP sent</span>\n${r.response}`, true);
+  $("#be-s1").className = "step done";
+  $("#be-s2").className = "step active";
+}
+async function beVerify() {
+  const r = await api("/api/bind-email", {
+    stage: "verify",
+    access_token: $("#be-token").value.trim(),
+    email: $("#be-email").value.trim(),
+    otp: $("#be-otp").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ OTP verified</span>\nVerifier: ${r.verifier_token || "-"}\n${r.response}`, true);
+  $("#be-s2").className = "step done";
+  $("#be-s3").className = "step active";
+  window._beVerifier = r.verifier_token;
+}
+async function beCreate() {
+  const r = await api("/api/bind-email", {
+    stage: "create",
+    access_token: $("#be-token").value.trim(),
+    email: $("#be-email").value.trim(),
+    security_code: $("#be-sec").value.trim(),
+    verifier_token: window._beVerifier || "",
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ Bind request created</span>\n${r.response}`, true);
+  $("#be-s3").className = "step done";
+}
+
+// --- Unbind ---
+async function ubSend() {
+  const r = await api("/api/unbind", {
+    stage: "send",
+    access_token: $("#ub-token").value.trim(),
+    email: $("#ub-email").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ OTP sent</span>\n${r.response}`, true);
+}
+async function ubVerify() {
+  const method = $("#ub-method").value;
+  const r = await api("/api/unbind", {
+    stage: "verify_identity",
+    method,
+    access_token: $("#ub-token").value.trim(),
+    email: $("#ub-email").value.trim(),
+    otp: $("#ub-otp").value.trim(),
+    security_code: $("#ub-sec").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  window._ubIdentity = r.identity_token;
+  showResult(`<span class="v">✓ Identity verified</span>\nIdentity: ${r.identity_token || "-"}\n${r.response}`, true);
+}
+async function ubUnbind() {
+  const r = await api("/api/unbind", {
+    stage: "unbind",
+    access_token: $("#ub-token").value.trim(),
+    identity_token: window._ubIdentity || "",
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ Unbind request created</span>\n${r.response}`, true);
+}
+
+// --- Change Bind ---
+async function cbSendOld() {
+  const r = await api("/api/change-bind", {
+    stage: "send_old",
+    access_token: $("#cb-token").value.trim(),
+    old_email: $("#cb-old").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ OTP sent to old email</span>\n${r.response}`, true);
+}
+async function cbVerifyIdentity() {
+  const method = $("#cb-method").value;
+  const cred = $("#cb-cred").value.trim();
+  const r = await api("/api/change-bind", {
+    stage: "verify_identity",
+    method,
+    access_token: $("#cb-token").value.trim(),
+    old_email: $("#cb-old").value.trim(),
+    otp: method === "1" ? cred : "",
+    security_code: method === "2" ? cred : "",
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  window._cbIdentity = r.identity_token;
+  showResult(`<span class="v">✓ Identity verified</span>\nIdentity: ${r.identity_token || "-"}\n${r.response}`, true);
+}
+async function cbSendNew() {
+  const r = await api("/api/change-bind", {
+    stage: "send_new",
+    access_token: $("#cb-token").value.trim(),
+    new_email: $("#cb-new").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ OTP sent to new email</span>\n${r.response}`, true);
+}
+async function cbVerifyNew() {
+  const r = await api("/api/change-bind", {
+    stage: "verify_new",
+    access_token: $("#cb-token").value.trim(),
+    new_email: $("#cb-new").value.trim(),
+    otp: $("#cb-newotp").value.trim(),
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  window._cbVerifier = r.verifier_token;
+  showResult(`<span class="v">✓ New OTP verified</span>\nVerifier: ${r.verifier_token || "-"}\n${r.response}`, true);
+}
+async function cbRebind() {
+  const r = await api("/api/change-bind", {
+    stage: "rebind",
+    access_token: $("#cb-token").value.trim(),
+    new_email: $("#cb-new").value.trim(),
+    identity_token: window._cbIdentity || "",
+    verifier_token: window._cbVerifier || "",
+  });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ Rebind request created</span>\n${r.response}`, true);
+}
+
+// --- Cancel Bind ---
+async function doCancelBind() {
+  const token = $("#cn-token").value.trim();
+  if (!token) return toast("Token required", "err");
+  showResult("Sending request...", true);
+  const r = await api("/api/cancel-bind", { access_token: token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="v">✓ Cancel request sent</span>\n${r.response}`, true);
+}
+
+// --- EAT ---
+async function doEat() {
+  const eat = $("#eat-input").value.trim();
+  if (!eat) return toast("Input required", "err");
+  showResult("Contacting server...", true);
+  const r = await api("/api/eat-to-token", { eat });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  const html = `<div><span class="k">● Nickname     :</span> <span class="v">${r.nickname}</span></div>
+    <div><span class="k">● Account ID   :</span> <span class="v">${r.account_id}</span></div>
+    <div><span class="k">● Region       :</span> <span class="v">${r.region}</span></div>
+    <div style="margin-top:10px"><span class="k">● Access Token :</span></div>
+    <div class="v" style="word-break:break-all">${r.access_token}</div>`;
+  showResult(html, true);
+}
+
+// --- Revoke ---
+async function doRevoke() {
+  const token = $("#rv-token").value.trim();
+  if (!token) return toast("Token required", "err");
+  showResult("Revoking...", true);
+  const r = await api("/api/revoke-token", { access_token: token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  const html = `<div><span class="k">● Nickname  :</span> <span class="v">${r.nickname}</span></div>
+    <div><span class="k">● Account ID:</span> <span class="v">${r.account_id}</span></div>
+    <div><span class="k">● Region    :</span> <span class="v">${r.region}</span></div>
+    <div><span class="k">● Status    :</span> <span class="v">✓ ${r.status}</span></div>`;
+  showResult(html, true);
+}
+
+// --- Login History ---
+async function doLoginHistory() {
+  const token = $("#lh-token").value.trim();
+  if (!token) return toast("Token required", "err");
+  showResult("Fetching history...", true);
+  const r = await api("/api/login-history", { token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  let html = `<div><span class="k">≡ Player Info</span></div>`;
+  if (r.meta) {
+    html += `<div><span class="k">● Name    :</span> <span class="v">${r.meta.name || "-"}</span></div>
+      <div><span class="k">● UID     :</span> <span class="v">${r.meta.uid || "-"}</span></div>
+      <div><span class="k">● Platform:</span> <span class="v">${r.meta.platform || "-"}</span></div>
+      <div><span class="k">● Region  :</span> <span class="v">${r.meta.region || "-"}</span></div>`;
+  }
+  html += `<div style="margin-top:12px"><span class="k">≡ Login History (${r.records.length})</span></div>`;
+  r.records.forEach((rec, i) => {
+    html += `<div style="margin-top:10px">
+      <div><span class="k">⊛ Record #${i + 1}</span></div>
+      <div><span class="k">● Timestamp/ID :</span> <span class="v">${rec.timestamp}</span></div>
+      <div><span class="k">● Last Login   :</span> <span class="v">${rec.date}</span></div>
+      <div><span class="k">● Device       :</span> <span class="v">${rec.device}</span></div>
+      <div><span class="k">● Architecture :</span> <span class="v">${rec.arch}</span></div>
+      <div><span class="k">● RAM          :</span> <span class="v">${rec.ram} MB</span></div>
+    </div>`;
+  });
+  showResult(html, true);
+}
+
+// --- Platform Binds ---
+async function doPlatformBinds() {
+  const token = $("#pb-token").value.trim();
+  if (!token) return toast("Token required", "err");
+  showResult("Fetching platform binds...", true);
+  const r = await api("/api/platform-binds", { access_token: token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  let html = `<div><span class="k">⊛ BOUND ACCOUNTS</span></div>`;
+  if (r.bounded.length === 0) {
+    html += `<div class="w">● None</div>`;
+  } else {
+    r.bounded.forEach(p => html += `<div><span class="k">●</span> <span class="v">${p.name}</span></div>`);
+  }
+  html += `<div style="margin-top:12px"><span class="k">⊛ AVAILABLE PLATFORMS</span></div>`;
+  if (r.available.length === 0) {
+    html += `<div class="w">● None</div>`;
+  } else {
+    r.available.forEach(p => html += `<div><span class="k">●</span> ${p.name}</div>`);
+  }
+  showResult(html, true);
+}
+
+// --- Access to JWT ---
+async function doAccessToJwt() {
+  const token = $("#aj-token").value.trim();
+  if (!token) return toast("Token required", "err");
+  showResult("Generating JWT...", true);
+  const r = await api("/api/access-to-jwt", { access_token: token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  let html = `<div><span class="k">● UID    :</span> <span class="v">${r.meta?.uid || "-"}</span></div>
+    <div><span class="k">● Name   :</span> <span class="v">${r.meta?.name || "-"}</span></div>
+    <div><span class="k">● Region :</span> <span class="v">${r.meta?.region || "-"}</span></div>
+    <div><span class="k">● Platform:</span> <span class="v">${r.meta?.platform || "-"}</span></div>
+    <div style="margin-top:12px"><span class="k">⊛ Game JWT Token</span></div>
+    <div class="v" style="word-break:break-all;font-weight:700;color:#22c55e">${r.jwt}</div>`;
+  showResult(html, true);
+}
+
+// --- Ban ---
+async function doBan() {
+  const token = $("#bn-token").value.trim();
+  if (!token) return toast("Token required", "err");
+  showResult("Sending ban request...", true);
+  const r = await api("/api/ban", { access_token: token });
+  if (!r.ok) return showResult(`<span class="e">✗ ${r.error}</span>`, false);
+  showResult(`<span class="k">HTTP ${r.status_code}</span>\n<span class="v">${r.response}</span>`, true);
+}
+
+// ============ INIT ============
+loadPanel("bind-info");
+</script>
+</body>
+</html>
